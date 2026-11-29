@@ -133,17 +133,24 @@ export class QuacksService {
   }
 
   async likeQuack(quackId: string, user: Identity): Promise<QuackLikeSummary> {
-    void quackId;
-    void user;
-    throw new Error('not implemented');
+    const quack = await this.quackRepository.getQuackById(quackId, user.id);
+    if (!quack) {
+      throw new NotFoundException(`Quack with id ${quackId} not found`);
+    }
+    if (quack.deletedAt) {
+      throw new BadRequestException('Cannot like a deleted quack');
+    }
+    return this.quackRepository.likeQuack(quackId, user.id);
   }
 
   async unlikeQuack(
     quackId: string,
     user: Identity,
   ): Promise<QuackLikeSummary> {
-    void quackId;
-    void user;
-    throw new Error('not implemented');
+    const quack = await this.quackRepository.getQuackById(quackId, user.id);
+    if (!quack) {
+      throw new NotFoundException(`Quack with id ${quackId} not found`);
+    }
+    return this.quackRepository.unlikeQuack(quackId, user.id);
   }
 }

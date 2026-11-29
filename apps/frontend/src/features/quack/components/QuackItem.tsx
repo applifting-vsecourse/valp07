@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { Loader2, MessageSquare, Trash2 } from "lucide-react"
+import { Heart, Loader2, MessageSquare, Trash2 } from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -23,6 +23,7 @@ import { ReplyList } from "@/features/quack/components/ReplyList"
 import { UsersName } from "@/features/quack/components/UsersName"
 import { UsersUserName } from "@/features/quack/components/UsersUserName"
 import { useDeleteQuack } from "@/features/quack/hooks/useDeleteQuack"
+import { useToggleLike } from "@/features/quack/hooks/useToggleLike"
 
 type QuackItemProps = {
   quack: Quack
@@ -42,6 +43,7 @@ export function QuackItem({
   const [isExpanded, setIsExpanded] = useState(false)
   const [isConfirmOpen, setIsConfirmOpen] = useState(false)
   const deleteQuackMutation = useDeleteQuack()
+  const toggleLikeMutation = useToggleLike()
 
   const repliesQuery = useQuery({
     ...repliesQueryOptions(quack.id),
@@ -158,6 +160,25 @@ export function QuackItem({
           {quack.poll ? <PollDisplay poll={quack.poll} /> : null}
 
           <div className="flex items-center gap-2 pt-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-label={quack.likedByMe ? "Unlike quack" : "Like quack"}
+              aria-pressed={Boolean(quack.likedByMe)}
+              className={`h-7 px-2 ${
+                quack.likedByMe ? "text-rose-500 hover:text-rose-600" : "text-muted-foreground"
+              }`}
+              onClick={() =>
+                toggleLikeMutation.mutate({
+                  quackId: quack.id,
+                  isLiked: Boolean(quack.likedByMe),
+                })
+              }
+            >
+              <Heart className={`size-4 ${quack.likedByMe ? "fill-current" : ""}`} />
+              <span className="text-xs">{quack.likeCount ?? 0}</span>
+            </Button>
+
             <Button
               variant="ghost"
               size="sm"

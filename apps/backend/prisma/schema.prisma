@@ -47,6 +47,8 @@ model Quack {
   // Tombstone marker for deleted posts that have active replies
   deletedAt DateTime?
 
+  likes     QuackLike[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
 
@@ -95,6 +97,20 @@ model PollVote {
   @@index([optionId])
   @@index([userId])
   @@map("poll_vote")
+}
+
+model QuackLike {
+  id        String   @id @default(cuid())
+  quackId   String
+  quack     Quack    @relation(fields: [quackId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([quackId, userId])
+  @@index([quackId])
+  @@index([userId])
+  @@map("quack_like")
 }
 
 model Session {
@@ -157,6 +173,7 @@ model User {
   accounts        Account[]
   quacks          Quack[]
   pollVotes       PollVote[]
+  quackLikes      QuackLike[]
   role            UserRole  @default(user)
 
   username        String? @db.VarChar(50)

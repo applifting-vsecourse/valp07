@@ -1,3 +1,5 @@
-export function unlikeQuack(_quackId: string): Promise<void> {
-  return Promise.reject(new Error("not implemented"))
+import { api } from "@/lib/api-client"
+
+export const unlikeQuack = async (quackId: string): Promise<void> => {
+  await api.delete(`quacks/${quackId}/like`)
 }

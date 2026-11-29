@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Loader2, Trash2 } from "lucide-react"
+import { Heart, Loader2, Trash2 } from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -18,6 +18,7 @@ import type { Quack } from "@/features/quack/api/quackSchemas"
 import { UsersName } from "@/features/quack/components/UsersName"
 import { UsersUserName } from "@/features/quack/components/UsersUserName"
 import { useDeleteQuack } from "@/features/quack/hooks/useDeleteQuack"
+import { useToggleLike } from "@/features/quack/hooks/useToggleLike"
 
 type ReplyItemProps = {
   reply: Quack
@@ -29,6 +30,7 @@ export function ReplyItem({ reply, currentUserId, isAdmin = false }: ReplyItemPr
   const { name, username } = reply.user
   const [isConfirmOpen, setIsConfirmOpen] = useState(false)
   const deleteQuackMutation = useDeleteQuack()
+  const toggleLikeMutation = useToggleLike()
 
   const isAuthor = Boolean(currentUserId && reply.userId === currentUserId)
   const canDelete = isAuthor || isAdmin
@@ -79,6 +81,26 @@ export function ReplyItem({ reply, currentUserId, isAdmin = false }: ReplyItemPr
             ) : null}
           </div>
           <p className="text-sm break-words whitespace-pre-line">{reply.text}</p>
+          <div className="flex items-center gap-2 pt-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-label={reply.likedByMe ? "Unlike reply" : "Like reply"}
+              aria-pressed={Boolean(reply.likedByMe)}
+              className={`h-6 px-1.5 ${
+                reply.likedByMe ? "text-rose-500 hover:text-rose-600" : "text-muted-foreground"
+              }`}
+              onClick={() =>
+                toggleLikeMutation.mutate({
+                  quackId: reply.id,
+                  isLiked: Boolean(reply.likedByMe),
+                })
+              }
+            >
+              <Heart className={`size-3.5 ${reply.likedByMe ? "fill-current" : ""}`} />
+              <span className="text-xs">{reply.likeCount ?? 0}</span>
+            </Button>
+          </div>
         </div>
       </article>
 
