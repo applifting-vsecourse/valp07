@@ -152,13 +152,19 @@ jobs:
           DATABASE_URL: postgresql://quacker:quacker@localhost:5432/quacker
         run: |
           pnpm --filter backend exec node -r dotenv/config dist/main &
-          pnpm frontend start -- --port 3050 --strictPort &
+          pnpm --filter frontend exec vite preview --port 3050 --strictPort &
+          ready=false
           for i in $(seq 1 30); do
             if curl -sf http://localhost:4050/api/docs >/dev/null && curl -sf http://localhost:3050 >/dev/null; then
+              ready=true
               break
             fi
             sleep 1
           done
+          if [ "$ready" != "true" ]; then
+            echo "Servers did not become ready in time" >&2
+            exit 1
+          fi
           pnpm frontend test:e2e
 
   test-changes:
