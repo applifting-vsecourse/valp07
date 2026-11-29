@@ -39,6 +39,8 @@ export const quackSchema = z.object({
   poll: pollSchema.nullable().optional(),
   replyToId: z.string().nullable().optional(),
   replyCount: z.number().optional(),
+  likeCount: z.number().optional(),
+  likedByMe: z.boolean().optional(),
   deletedAt: z.coerce.date().nullable().optional(),
 })
 

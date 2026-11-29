@@ -8,6 +8,11 @@ export type QuackAuthor = {
   username: string;
 };
 
+export type QuackLikeSummary = {
+  likeCount: number;
+  likedByMe: boolean;
+};
+
 export type Quack = {
   id: string;
   text: string;
@@ -19,5 +24,7 @@ export type Quack = {
   poll?: Poll | null;
   replyToId?: string | null;
   replyCount?: number;
+  likeCount?: number;
+  likedByMe?: boolean;
   deletedAt?: Date | null;
 };

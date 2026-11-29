@@ -8,7 +8,7 @@ import {
   User as PrismaUser,
 } from '@/generated/prisma/client';
 import { Poll } from '@/modules/quack/domain/poll';
-import { Mood, Quack } from '@/modules/quack/domain/quack';
+import { Mood, Quack, QuackLikeSummary } from '@/modules/quack/domain/quack';
 import {
   BadRequestException,
   Injectable,
@@ -359,5 +359,20 @@ export class QuackRepository {
     await this.prisma.quack.delete({
       where: { id: quackId },
     });
+  }
+
+  async likeQuack(quackId: string, userId: string): Promise<QuackLikeSummary> {
+    void quackId;
+    void userId;
+    throw new Error('not implemented');
+  }
+
+  async unlikeQuack(
+    quackId: string,
+    userId: string,
+  ): Promise<QuackLikeSummary> {
+    void quackId;
+    void userId;
+    throw new Error('not implemented');
   }
 }

@@ -277,4 +277,121 @@ describe('QuacksService', () => {
     );
     expect(repository.deleteQuack).not.toHaveBeenCalled();
   });
+
+  // Case 1.1
+  it('likes a quack and returns updated likeCount and likedByMe', async () => {
+    const repository = mock<QuackRepository>();
+    repository.getQuackById.mockResolvedValue(
+      aQuack({ id: 'q1', userId: 'u2' }),
+    );
+    repository.likeQuack.mockResolvedValue({ likeCount: 1, likedByMe: true });
+
+    const service = new QuacksService(repository);
+    const user = { id: 'u1', role: 'user' } as Identity;
+
+    await expect(service.likeQuack('q1', user)).resolves.toEqual({
+      likeCount: 1,
+      likedByMe: true,
+    });
+    expect(repository.likeQuack).toHaveBeenCalledWith('q1', 'u1');
+  });
+
+  // Case 1.2
+  it('allows liking own quack', async () => {
+    const repository = mock<QuackRepository>();
+    repository.getQuackById.mockResolvedValue(
+      aQuack({ id: 'q1', userId: 'u1' }),
+    );
+    repository.likeQuack.mockResolvedValue({ likeCount: 1, likedByMe: true });
+
+    const service = new QuacksService(repository);
+    const user = { id: 'u1', role: 'user' } as Identity;
+
+    await expect(service.likeQuack('q1', user)).resolves.toEqual({
+      likeCount: 1,
+      likedByMe: true,
+    });
+    expect(repository.likeQuack).toHaveBeenCalledWith('q1', 'u1');
+  });
+
+  // Case 1.3
+  it('allows liking a reply', async () => {
+    const repository = mock<QuackRepository>();
+    repository.getQuackById.mockResolvedValue(
+      aQuack({ id: 'r1', replyToId: 'q1', userId: 'u2' }),
+    );
+    repository.likeQuack.mockResolvedValue({ likeCount: 1, likedByMe: true });
+
+    const service = new QuacksService(repository);
+    const user = { id: 'u1', role: 'user' } as Identity;
+
+    await expect(service.likeQuack('r1', user)).resolves.toEqual({
+      likeCount: 1,
+      likedByMe: true,
+    });
+    expect(repository.likeQuack).toHaveBeenCalledWith('r1', 'u1');
+  });
+
+  // Case 1.4
+  it('throws NotFoundException when liking a non-existent quack', async () => {
+    const repository = mock<QuackRepository>();
+    repository.getQuackById.mockResolvedValue(null);
+
+    const service = new QuacksService(repository);
+    const user = { id: 'u1', role: 'user' } as Identity;
+
+    await expect(service.likeQuack('missing', user)).rejects.toThrow(
+      'Quack with id missing not found',
+    );
+    expect(repository.likeQuack).not.toHaveBeenCalled();
+  });
+
+  // Case 1.5
+  it('rejects liking a deleted (tombstoned) quack', async () => {
+    const repository = mock<QuackRepository>();
+    repository.getQuackById.mockResolvedValue(
+      aQuack({ id: 'q1', deletedAt: new Date() }),
+    );
+
+    const service = new QuacksService(repository);
+    const user = { id: 'u1', role: 'user' } as Identity;
+
+    await expect(service.likeQuack('q1', user)).rejects.toThrow(
+      'Cannot like a deleted quack',
+    );
+    expect(repository.likeQuack).not.toHaveBeenCalled();
+  });
+
+  // Case 1.6
+  it('unlikes a quack and returns updated likeCount and likedByMe', async () => {
+    const repository = mock<QuackRepository>();
+    repository.getQuackById.mockResolvedValue(aQuack({ id: 'q1' }));
+    repository.unlikeQuack.mockResolvedValue({
+      likeCount: 0,
+      likedByMe: false,
+    });
+
+    const service = new QuacksService(repository);
+    const user = { id: 'u1', role: 'user' } as Identity;
+
+    await expect(service.unlikeQuack('q1', user)).resolves.toEqual({
+      likeCount: 0,
+      likedByMe: false,
+    });
+    expect(repository.unlikeQuack).toHaveBeenCalledWith('q1', 'u1');
+  });
+
+  // Case 1.7
+  it('throws NotFoundException when unliking a non-existent quack', async () => {
+    const repository = mock<QuackRepository>();
+    repository.getQuackById.mockResolvedValue(null);
+
+    const service = new QuacksService(repository);
+    const user = { id: 'u1', role: 'user' } as Identity;
+
+    await expect(service.unlikeQuack('missing', user)).rejects.toThrow(
+      'Quack with id missing not found',
+    );
+    expect(repository.unlikeQuack).not.toHaveBeenCalled();
+  });
 });
