@@ -8,7 +8,7 @@ import {
   User as PrismaUser,
 } from '@/generated/prisma/client';
 import { Poll } from '@/modules/quack/domain/poll';
-import { Mood, Quack } from '@/modules/quack/domain/quack';
+import { Mood, Quack, QuackLikeSummary } from '@/modules/quack/domain/quack';
 import {
   BadRequestException,
   Injectable,
@@ -23,8 +23,10 @@ type PrismaQuackWithRelations = PrismaQuack & {
         votes: PrismaPollVote[];
       })
     | null;
+  likes?: { id: string }[];
   _count?: {
     replies?: number;
+    likes?: number;
   };
 };
 
@@ -77,6 +79,8 @@ const mapPrismaQuackToDomain = (
   updatedAt: quack.updatedAt,
   replyToId: quack.replyToId ?? null,
   replyCount: quack._count?.replies ?? 0,
+  likeCount: quack._count?.likes ?? 0,
+  likedByMe: currentUserId ? (quack.likes?.length ?? 0) > 0 : false,
   deletedAt: quack.deletedAt ?? null,
   user: quack.user
     ? {
@@ -149,11 +153,13 @@ export class QuackRepository {
             votes: true,
           },
         },
+        ...this.likeRelationInclude(currentUserId),
         _count: {
           select: {
             replies: {
               where: { deletedAt: null },
             },
+            likes: true,
           },
         },
       },
@@ -281,11 +287,13 @@ export class QuackRepository {
             votes: true,
           },
         },
+        ...this.likeRelationInclude(currentUserId),
         _count: {
           select: {
             replies: {
               where: { deletedAt: null },
             },
+            likes: true,
           },
         },
       },
@@ -306,6 +314,12 @@ export class QuackRepository {
       },
       include: {
         user: true,
+        ...this.likeRelationInclude(currentUserId),
+        _count: {
+          select: {
+            likes: true,
+          },
+        },
       },
       orderBy: { createdAt: 'asc' },
     });
@@ -344,6 +358,9 @@ export class QuackRepository {
       await tx.poll.deleteMany({
         where: { quackId },
       });
+      await tx.quackLike.deleteMany({
+        where: { quackId },
+      });
       await tx.quack.update({
         where: { id: quackId },
         data: {
@@ -359,5 +376,46 @@ export class QuackRepository {
     await this.prisma.quack.delete({
       where: { id: quackId },
     });
+  }
+
+  async likeQuack(quackId: string, userId: string): Promise<QuackLikeSummary> {
+    await this.prisma.quackLike.upsert({
+      where: {
+        quackId_userId: { quackId, userId },
+      },
+      create: { quackId, userId },
+      update: {},
+    });
+    const likeCount = await this.prisma.quackLike.count({
+      where: { quackId },
+    });
+    return { likeCount, likedByMe: true };
+  }
+
+  async unlikeQuack(
+    quackId: string,
+    userId: string,
+  ): Promise<QuackLikeSummary> {
+    await this.prisma.quackLike.deleteMany({
+      where: { quackId, userId },
+    });
+    const likeCount = await this.prisma.quackLike.count({
+      where: { quackId },
+    });
+    return { likeCount, likedByMe: false };
+  }
+
+  private likeRelationInclude(currentUserId?: string): {
+    likes?: { where: { userId: string }; select: { id: true } };
+  } {
+    if (!currentUserId) {
+      return {};
+    }
+    return {
+      likes: {
+        where: { userId: currentUserId },
+        select: { id: true },
+      },
+    };
   }
 }

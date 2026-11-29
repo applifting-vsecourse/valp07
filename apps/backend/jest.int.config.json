@@ -1,0 +1,14 @@
+{
+  "moduleFileExtensions": ["js", "mjs", "json", "ts", "tsx"],
+  "rootDir": "./",
+  "moduleDirectories": ["node_modules"],
+  "testRegex": "\\.int-spec\\.ts$",
+  "transform": {
+    "^.+\\.(t|j|mj)sx?$": ["ts-jest", { "tsconfig": { "allowJs": true } }]
+  },
+  "transformIgnorePatterns": [],
+  "testEnvironment": "node",
+  "moduleNameMapper": {
+    "^@/(.*)$": "<rootDir>/src/$1"
+  }
+}

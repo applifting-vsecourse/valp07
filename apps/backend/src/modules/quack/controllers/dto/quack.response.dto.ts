@@ -44,6 +44,12 @@ export class QuackResponseDto {
   @ApiProperty({ example: 0 })
   replyCount!: number;
 
+  @ApiProperty({ example: 0 })
+  likeCount!: number;
+
+  @ApiProperty({ example: false })
+  likedByMe!: boolean;
+
   @ApiPropertyOptional({ type: String, format: 'date-time', nullable: true })
   deletedAt?: Date | null;
 
@@ -67,6 +73,8 @@ export class QuackResponseDto {
       poll: quack.poll ? PollResponseDto.fromDomain(quack.poll) : null,
       replyToId: quack.replyToId ?? null,
       replyCount: quack.replyCount ?? 0,
+      likeCount: quack.likeCount ?? 0,
+      likedByMe: quack.likedByMe ?? false,
       deletedAt: quack.deletedAt ?? null,
     };
   }

@@ -132,4 +132,22 @@ export class QuacksController {
   async delete(@User() user: Identity, @Param('id') id: string): Promise<void> {
     await this.quacksService.deleteQuack(id, user);
   }
+
+  @Post(':id/like')
+  @HttpCode(HttpStatus.OK)
+  async like(
+    @User() user: Identity,
+    @Param('id') id: string,
+  ): Promise<{ likeCount: number; likedByMe: boolean }> {
+    return this.quacksService.likeQuack(id, user);
+  }
+
+  @Delete(':id/like')
+  @HttpCode(HttpStatus.OK)
+  async unlike(
+    @User() user: Identity,
+    @Param('id') id: string,
+  ): Promise<{ likeCount: number; likedByMe: boolean }> {
+    return this.quacksService.unlikeQuack(id, user);
+  }
 }

@@ -1,5 +1,5 @@
 import { Poll } from '@/modules/quack/domain/poll';
-import { Mood, Quack } from '@/modules/quack/domain/quack';
+import { Mood, Quack, QuackLikeSummary } from '@/modules/quack/domain/quack';
 import { QuackRepository } from '@/modules/quack/repositories/quack.repository';
 import { Identity } from '@/shared/auth/domain/identity';
 import {
@@ -130,5 +130,27 @@ export class QuacksService {
 
   async retractVote(pollId: string, user: Identity): Promise<Poll> {
     return this.quackRepository.retractVote(pollId, user.id);
+  }
+
+  async likeQuack(quackId: string, user: Identity): Promise<QuackLikeSummary> {
+    const quack = await this.quackRepository.getQuackById(quackId, user.id);
+    if (!quack) {
+      throw new NotFoundException(`Quack with id ${quackId} not found`);
+    }
+    if (quack.deletedAt) {
+      throw new BadRequestException('Cannot like a deleted quack');
+    }
+    return this.quackRepository.likeQuack(quackId, user.id);
+  }
+
+  async unlikeQuack(
+    quackId: string,
+    user: Identity,
+  ): Promise<QuackLikeSummary> {
+    const quack = await this.quackRepository.getQuackById(quackId, user.id);
+    if (!quack) {
+      throw new NotFoundException(`Quack with id ${quackId} not found`);
+    }
+    return this.quackRepository.unlikeQuack(quackId, user.id);
   }
 }
